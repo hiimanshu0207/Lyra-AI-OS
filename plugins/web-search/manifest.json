@@ -1,0 +1,22 @@
+{
+  "id": "com.lyra.web-search",
+  "name": "Web Search",
+  "version": "1.0.0",
+  "description": "Search the web using DuckDuckGo and fetch page content",
+  "author": "Lyra",
+  "permissions": ["network.http"],
+  "dependencies": [],
+  "commands": [
+    {"name": "search", "description": "Search the web", "args": {"query": "string", "max_results": "number"}},
+    {"name": "fetch_page", "description": "Fetch and parse a webpage", "args": {"url": "string"}},
+    {"name": "news_search", "description": "Search for recent news", "args": {"query": "string", "max_results": "number"}}
+  ],
+  "events": ["search.completed"],
+  "lifecycle": {"onLoad": "on_load", "onUnload": "on_unload"},
+  "settings": {
+    "max_results": {"type": "number", "default": 5},
+    "safe_search": {"type": "boolean", "default": true},
+    "fetch_timeout_seconds": {"type": "number", "default": 10}
+  },
+  "min_lyra_version": "1.0.0"
+}

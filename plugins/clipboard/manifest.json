@@ -1,0 +1,22 @@
+{
+  "id": "com.lyra.clipboard",
+  "name": "Clipboard Manager",
+  "version": "1.0.0",
+  "description": "Read, write, and monitor the system clipboard with history",
+  "author": "Lyra",
+  "permissions": ["clipboard.read", "clipboard.write", "memory.write"],
+  "dependencies": [],
+  "commands": [
+    {"name": "get_clipboard", "description": "Get current clipboard content"},
+    {"name": "set_clipboard", "description": "Set clipboard content", "args": {"content": "string"}},
+    {"name": "get_clipboard_history", "description": "Get recent clipboard history", "args": {"limit": "number"}},
+    {"name": "clear_clipboard", "description": "Clear the clipboard"}
+  ],
+  "events": ["clipboard.changed"],
+  "lifecycle": {"onLoad": "on_load", "onUnload": "on_unload"},
+  "settings": {
+    "history_limit": {"type": "number", "default": 50},
+    "auto_save_to_memory": {"type": "boolean", "default": true}
+  },
+  "min_lyra_version": "1.0.0"
+}

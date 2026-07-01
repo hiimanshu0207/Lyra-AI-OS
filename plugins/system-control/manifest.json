@@ -1,0 +1,26 @@
+{
+  "id": "com.lyra.system-control",
+  "name": "System Control",
+  "version": "1.0.0",
+  "description": "Control system settings: volume, brightness, screenshots, notifications",
+  "author": "Lyra",
+  "permissions": ["system.volume", "system.brightness", "system.screenshot", "system.notifications", "shell.execute"],
+  "dependencies": [],
+  "commands": [
+    {"name": "open_app", "description": "Open/launch an application by name (e.g. whatsapp, notepad, calculator, chrome)", "args": {"app_name": "string"}},
+    {"name": "get_volume", "description": "Get current volume level"},
+    {"name": "set_volume", "description": "Set volume level 0-100", "args": {"level": "number"}},
+    {"name": "mute", "description": "Mute audio"},
+    {"name": "unmute", "description": "Unmute audio"},
+    {"name": "take_screenshot", "description": "Take a screenshot and save it", "args": {"save_path": "string"}},
+    {"name": "get_battery", "description": "Get battery status"},
+    {"name": "get_system_info", "description": "Get CPU, RAM, disk usage"},
+    {"name": "send_notification", "description": "Send a desktop notification", "args": {"title": "string", "message": "string"}}
+  ],
+  "events": ["system.volume_changed", "system.screenshot_taken"],
+  "lifecycle": {"onLoad": "on_load", "onUnload": "on_unload"},
+  "settings": {
+    "screenshot_dir": {"type": "string", "default": "~/Pictures/Lyra"}
+  },
+  "min_lyra_version": "1.0.0"
+}

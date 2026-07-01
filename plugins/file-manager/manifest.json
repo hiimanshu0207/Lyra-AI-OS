@@ -1,0 +1,36 @@
+{
+  "id": "com.lyra.file-manager",
+  "name": "File Manager",
+  "version": "1.0.0",
+  "description": "Browse, read, write, and delete files on the local filesystem",
+  "author": "Lyra",
+  "permissions": ["filesystem.read", "filesystem.write", "filesystem.delete"],
+  "dependencies": [],
+  "commands": [
+    {"name": "list_directory", "description": "List files in a directory", "args": {"path": "string"}},
+    {"name": "read_file", "description": "Read file contents", "args": {"path": "string"}},
+    {"name": "write_file", "description": "Write content to a file", "args": {"path": "string", "content": "string"}},
+    {"name": "delete_file", "description": "Delete a file", "args": {"path": "string"}},
+    {"name": "get_file_info", "description": "Get file metadata", "args": {"path": "string"}},
+    {"name": "search_files", "description": "Search for files by pattern", "args": {"directory": "string", "pattern": "string"}}
+  ],
+  "events": ["file.created", "file.deleted", "file.modified"],
+  "lifecycle": {
+    "onLoad": "on_load",
+    "onUnload": "on_unload",
+    "onSettingsChange": "on_settings_change"
+  },
+  "settings": {
+    "allowed_directories": {
+      "type": "array",
+      "default": [],
+      "description": "Restrict file operations to these directories (empty = no restriction)"
+    },
+    "max_file_size_mb": {
+      "type": "number",
+      "default": 10,
+      "description": "Maximum file size to read in MB"
+    }
+  },
+  "min_lyra_version": "1.0.0"
+}

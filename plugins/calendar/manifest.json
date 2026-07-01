@@ -1,0 +1,23 @@
+{
+  "id": "com.lyra.calendar",
+  "name": "Calendar",
+  "version": "1.0.0",
+  "description": "Access and manage calendar events via CalDav or Google Calendar API",
+  "author": "Lyra",
+  "permissions": ["calendar.read", "calendar.write", "network.http"],
+  "dependencies": [],
+  "commands": [
+    {"name": "list_events", "description": "List upcoming events", "args": {"days_ahead": "number"}},
+    {"name": "create_event", "description": "Create a calendar event", "args": {"title": "string", "start": "string", "end": "string", "description": "string"}},
+    {"name": "delete_event", "description": "Delete an event by ID", "args": {"event_id": "string"}},
+    {"name": "search_events", "description": "Search events by keyword", "args": {"query": "string"}}
+  ],
+  "events": ["calendar.event_created", "calendar.event_deleted"],
+  "lifecycle": {"onLoad": "on_load", "onUnload": "on_unload"},
+  "settings": {
+    "calendar_provider": {"type": "string", "default": "local", "options": ["local", "google", "caldav"]},
+    "google_client_id": {"type": "string", "default": ""},
+    "caldav_url": {"type": "string", "default": ""}
+  },
+  "min_lyra_version": "1.0.0"
+}
