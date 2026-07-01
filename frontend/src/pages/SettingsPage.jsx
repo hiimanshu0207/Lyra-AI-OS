@@ -4,13 +4,14 @@
  */
 
 import { useState, useEffect } from 'react'
-import { Settings, Cpu, Wifi, Key, Info, ChevronRight, Eye, EyeOff } from 'lucide-react'
+import { Settings, Cpu, Wifi, Key, Info, Link, CheckCircle } from 'lucide-react'
+import { getBaseUrl } from '../lib/api'
 import { useSystemStore } from '../store'
 import { clsx } from 'clsx'
 
 export default function SettingsPage() {
   const { info, providers, fetchInfo, fetchProviders } = useSystemStore()
-  const [activeSection, setActiveSection] = useState('providers')
+
 
   useEffect(() => {
     fetchInfo()
@@ -18,11 +19,13 @@ export default function SettingsPage() {
   }, [])
 
   const SECTIONS = [
-    { id: 'providers', icon: Cpu,      label: 'AI Providers' },
-    { id: 'sync',      icon: Wifi,     label: 'Sync & Devices' },
-    { id: 'security',  icon: Key,      label: 'Security & Privacy' },
-    { id: 'about',     icon: Info,     label: 'About' },
+    { id: 'connection', icon: Link,     label: 'Connection' },
+    { id: 'providers',  icon: Cpu,      label: 'AI Providers' },
+    { id: 'sync',       icon: Wifi,     label: 'Sync & Devices' },
+    { id: 'security',   icon: Key,      label: 'Security & Privacy' },
+    { id: 'about',      icon: Info,     label: 'About' },
   ]
+  const [activeSection, setActiveSection] = useState('connection')
 
   return (
     <div className="flex h-full">
@@ -46,10 +49,103 @@ export default function SettingsPage() {
 
       {/* Settings content */}
       <div className="flex-1 overflow-y-auto p-6">
+        {activeSection === 'connection' && <ConnectionSection />}
         {activeSection === 'providers' && <ProvidersSection providers={providers} />}
         {activeSection === 'sync' && <SyncSection info={info} />}
         {activeSection === 'security' && <SecuritySection />}
         {activeSection === 'about' && <AboutSection info={info} />}
+      </div>
+    </div>
+  )
+}
+
+// ── Connection Section ─────────────────────────────────────────────────────────
+
+function ConnectionSection() {
+  const saved = localStorage.getItem('lyra_backend_url') || ''
+  const [url, setUrl] = useState(saved)
+  const [status, setStatus] = useState(null) // null | 'ok' | 'error'
+  const [testing, setTesting] = useState(false)
+
+  async function testAndSave() {
+    const trimmed = url.trim().replace(/\/$/, '') // strip trailing slash
+    if (!trimmed) return
+    setTesting(true)
+    setStatus(null)
+    try {
+      const res = await fetch(`${trimmed}/health`, { signal: AbortSignal.timeout(6000) })
+      if (res.ok) {
+        localStorage.setItem('lyra_backend_url', trimmed)
+        setStatus('ok')
+      } else {
+        setStatus('error')
+      }
+    } catch {
+      setStatus('error')
+    } finally {
+      setTesting(false)
+    }
+  }
+
+  const current = getBaseUrl()
+
+  return (
+    <div className="space-y-6 max-w-2xl">
+      <div>
+        <h2 className="text-lg font-semibold text-gray-100">Backend Connection</h2>
+        <p className="text-sm text-gray-500 mt-1">
+          Paste your Cloudflare Tunnel URL so the web app can reach your local Lyra backend.
+        </p>
+      </div>
+
+      {/* Current URL */}
+      <div className="card space-y-1">
+        <p className="text-xs text-gray-500 uppercase tracking-wider">Currently connecting to</p>
+        <p className="text-sm font-mono text-lyra-400 break-all">{current || 'Not configured'}</p>
+      </div>
+
+      {/* Input */}
+      <div className="space-y-3">
+        <label className="text-sm text-gray-300 font-medium">Cloudflare Tunnel URL</label>
+        <div className="flex gap-2">
+          <input
+            type="url"
+            value={url}
+            onChange={e => setUrl(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && testAndSave()}
+            placeholder="https://xxxx-xx-xx-xx-xx.trycloudflare.com"
+            className="flex-1 bg-surface-400/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-gray-100 placeholder-gray-600 focus:outline-none focus:border-lyra-500/60"
+          />
+          <button
+            onClick={testAndSave}
+            disabled={testing || !url.trim()}
+            className="btn-primary px-4 py-2 text-sm disabled:opacity-50"
+          >
+            {testing ? 'Testing…' : 'Save & Test'}
+          </button>
+        </div>
+
+        {status === 'ok' && (
+          <div className="flex items-center gap-2 text-sm text-emerald-400">
+            <CheckCircle size={14} />
+            Connected! Reload the page to apply.
+          </div>
+        )}
+        {status === 'error' && (
+          <p className="text-sm text-red-400">
+            Could not reach that URL. Make sure your tunnel is running and the URL is correct.
+          </p>
+        )}
+      </div>
+
+      {/* How-to */}
+      <div className="bg-lyra-900/20 border border-lyra-800/40 rounded-xl p-4 space-y-2">
+        <p className="text-sm font-medium text-lyra-300">How to get your tunnel URL</p>
+        <p className="text-xs text-gray-400">Run this on your PC (one command — no account needed):</p>
+        <pre className="text-xs text-lyra-300 bg-surface-400/40 rounded p-2 overflow-x-auto">
+{`# Windows PowerShell\nStart-Process .\\start-lyra.ps1`}
+        </pre>
+        <p className="text-xs text-gray-500">Copy the <span className="text-lyra-400">trycloudflare.com</span> URL from the terminal and paste it above.</p>
       </div>
     </div>
   )

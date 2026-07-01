@@ -3,13 +3,25 @@
  * Handles all HTTP communication with the FastAPI backend.
  * Supports REST, SSE streaming, and WebSocket connections.
  *
- * In dev: all requests go through the Vite proxy (relative URLs) → backend
- * In prod: VITE_API_URL is used directly (Electron loads from file://)
+ * In dev:    relative URLs → Vite proxy → backend on :8765
+ * In Vercel: reads BACKEND_URL from localStorage (set in Settings)
+ *            falls back to VITE_API_URL env var, then localhost
  */
 
-// In dev, use '' (relative) so Vite proxy forwards to correct port.
-// In prod Electron build, use the explicit URL from env.
-const BASE_URL = import.meta.env.DEV ? '' : (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8765')
+/**
+ * Get the backend base URL at runtime.
+ * Priority: localStorage (user-set tunnel URL) > env var > localhost
+ */
+export function getBaseUrl() {
+  if (import.meta.env.DEV) return '' // Vite proxy handles it
+  return (
+    localStorage.getItem('lyra_backend_url') ||
+    import.meta.env.VITE_API_URL ||
+    'http://127.0.0.1:8765'
+  )
+}
+
+const BASE_URL = import.meta.env.DEV ? '' : getBaseUrl()
 
 class ApiError extends Error {
   constructor(status, code, message, details) {

@@ -4,7 +4,7 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [react()],
-  base: './',
+  base: '/',  // Must be '/' for Vercel SPA routing (not './' which breaks)
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -16,6 +16,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Dev proxy — routes /api and /health to local backend
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8765',
@@ -28,3 +29,4 @@ export default defineConfig({
     },
   },
 })
+
